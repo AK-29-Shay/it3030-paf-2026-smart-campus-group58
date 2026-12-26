@@ -37,7 +37,9 @@ jobs:
         working-directory: backend/smartcampus
         env:
           TEST_MONGODB_URI: mongodb://localhost:27017/smartcampus_test
-        run: ./mvnw -B test
+        run: |
+          chmod +x mvnw
+          ./mvnw -B test
 
   frontend-build:
     runs-on: ubuntu-latest
@@ -55,7 +57,7 @@ jobs:
 
       - name: Install frontend dependencies
         working-directory: frontend/smartcampus
-        run: npm ci
+        run: npm install --no-audit --no-fund
 
       - name: Lint frontend
         working-directory: frontend/smartcampus
