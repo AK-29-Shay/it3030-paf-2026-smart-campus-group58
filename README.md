@@ -1,44 +1,60 @@
-# Smart Campus Operations Hub - Group 58
+# Smart Campus Operations Hub — Group 58
 
-IT3030 Programming Applications and Frameworks Assignment 2026.
+[![CI](https://github.com/AK-29-Shay/it3030-paf-2026-smart-campus-group58/actions/workflows/validate-postman-artifacts.yml/badge.svg)](https://github.com/AK-29-Shay/it3030-paf-2026-smart-campus-group58/actions/workflows/validate-postman-artifacts.yml)
+[![Java](https://img.shields.io/badge/Java-17-ED8B00?logo=openjdk&logoColor=white)](https://adoptium.net/)
+[![Spring Boot](https://img.shields.io/badge/Spring_Boot-4.0.5-6DB33F?logo=springboot&logoColor=white)](https://spring.io/projects/spring-boot)
+[![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)](https://react.dev/)
+[![MongoDB](https://img.shields.io/badge/MongoDB-Atlas-47A248?logo=mongodb&logoColor=white)](https://www.mongodb.com/)
+[![Vite](https://img.shields.io/badge/Vite-8-646CFF?logo=vite&logoColor=white)](https://vite.dev/)
 
-Smart Campus Operations Hub is a Spring Boot REST API and React web application for university resource bookings, maintenance tickets, notifications, and role-based user management.
+A full-stack **Spring Boot 4 + React (Vite) + MongoDB** platform for university operations: facility and equipment cataloging, conflict-safe booking with QR check-in, incident ticketing with image attachments and technician workflows, JWT/OAuth2 authentication, role-based access control, and in-app notifications.
 
-## Technology Stack
+## Architecture
 
-- Backend: Java 17, Spring Boot 4, Spring Web, Spring Security, OAuth2 Client, JWT, Spring Data MongoDB
-- Frontend: React, Vite, Axios, Bootstrap, HTML5 QR scanner
-- Database: MongoDB Atlas
-- API testing: Postman collections in `postman/`
-- CI: GitHub Actions for backend tests, frontend lint/build, and Postman artifact validation
+```mermaid
+flowchart LR
+    U[Student / Admin / Technician] --> FE[React 19 + Vite SPA]
+    FE -->|Axios + JWT Bearer| BE[Spring Boot 4 REST API]
+    BE --> SEC[Spring Security + OAuth2 + JWT]
+    BE --> DB[(MongoDB / Atlas)]
+    BE --> NOTIF[In-App Notification Service]
+```
 
-## Main Features
+## Key Features
 
-- Facilities and assets catalogue with resource CRUD, active/out-of-service status, capacity, location, and availability windows.
-- Booking workflow: `PENDING -> APPROVED/REJECTED -> CANCELLED/CHECKED_IN`, overlap conflict checks, QR generation, and check-in.
-- Maintenance ticket workflow: ticket creation, image upload support, technician assignment, assignment history, status updates, comments, and replies.
-- Notifications for booking decisions, ticket updates, comments, assignments, and role changes.
-- Authentication with Google OAuth2 and local JWT login for demo/testing.
-- Roles: `USER`, `ADMIN`, and `TECHNICIAN`.
+- **Facilities & Assets Catalogue:** Resource CRUD, active/out-of-service status, capacity, location, and availability windows.
+- **Conflict-Safe Booking & QR Check-In:** `PENDING → APPROVED/REJECTED → CANCELLED/CHECKED_IN` workflow with overlap prevention and QR verification.
+- **Incident Ticketing:** Ticket creation, image attachments, technician assignment history, status updates, and threaded comments.
+- **Authentication & RBAC:** Google OAuth2 client login + local JWT login across `USER`, `ADMIN`, and `TECHNICIAN` roles.
+- **Notifications:** Real-time in-app alerts for booking decisions, ticket updates, assignments, comments, and role changes.
+- **API Verification:** 5 Postman collections + environment files validated automatically in GitHub Actions.
 
-## Team Contribution Summary
+## My Module & Team Contributions
 
 | Module | Member |
 | --- | --- |
+| **Authentication, User Management, Google OAuth2 & Notifications** | **Akshayan Ilankovan (`AK-29-Shay` / IT23587106)** |
 | Facilities catalogue and resource management | IN Chinthana - IT23699526 |
 | Booking workflow and QR check-in | Abinayan K - IT23764552 |
 | Incident ticketing and attachments | Dhayabari B - IT23741478 |
-| Authentication, user management, OAuth, and notifications | Akshayan I - IT23587106 |
 
-## Backend Setup
+## Technology Stack
 
-1. Install Java 17 and Maven, or use the included Maven wrapper.
-2. Create/update `backend/smartcampus/.env` with local secrets:
+- **Backend:** Java 17, Spring Boot 4.0.5, Spring Web, Spring Security, OAuth2 Client, JWT, Spring Data MongoDB, Maven Wrapper (`mvnw`)
+- **Frontend:** React 19, Vite 8, Axios, Bootstrap 5, Tailwind CSS v4, HTML5 QR Scanner (`html5-qrcode`), Day.js
+- **Database & Testing:** MongoDB Atlas / local MongoDB 7, JUnit/Spring Boot Test, ESLint, Postman collections, GitHub Actions CI
+
+## Local Setup
+
+### Backend
+
+1. Ensure Java 17 is installed (Maven Wrapper is included).
+2. Create `backend/smartcampus/.env` (never commit real secrets):
 
 ```env
 SERVER_PORT=8080
 SPRING_DATA_MONGODB_URI=mongodb+srv://<username>:<password>@<cluster>/<database>?retryWrites=true&w=majority
-AUTH_JWT_SECRET=smart-campus-group58-local-demo-secret-2026
+AUTH_JWT_SECRET=<strong-random-local-secret>
 AUTH_JWT_EXPIRATION_SECONDS=86400
 SPRING_SECURITY_OAUTH2_CLIENT_REGISTRATION_GOOGLE_CLIENT_ID=<google-client-id>
 SPRING_SECURITY_OAUTH2_CLIENT_REGISTRATION_GOOGLE_CLIENT_SECRET=<google-client-secret>
@@ -47,35 +63,24 @@ APP_CORS_ALLOWED_ORIGINS=http://localhost:5173,http://localhost:3000
 APP_SEED_ENABLED=true
 ```
 
-3. Run the backend:
+3. Run:
 
 ```powershell
 cd backend/smartcampus
 .\mvnw.cmd spring-boot:run
 ```
 
-The first successful startup seeds demo users and resources. MongoDB Atlas creates collections lazily when these documents are inserted.
-
-## Frontend Setup
+### Frontend
 
 ```powershell
 cd frontend/smartcampus
-npm install
+npm ci
 npm run dev
 ```
 
 Open `http://localhost:5173`.
 
-## Google OAuth Setup
-
-In Google Cloud OAuth client settings:
-
-- Authorized JavaScript origin: `http://localhost:3000` and/or `http://localhost:5173`
-- Authorized redirect URI: `http://localhost:8080/login/oauth2/code/google`
-
-The backend redirects successful OAuth logins to `http://localhost:5173/oauth2/redirect?token=...`.
-
-## Demo Accounts
+## Demo Accounts (Seeded Locally)
 
 | Role | Email | Password |
 | --- | --- | --- |
@@ -83,49 +88,35 @@ The backend redirects successful OAuth logins to `http://localhost:5173/oauth2/r
 | ADMIN | `admin@example.com` | `ChangeMe123!` |
 | TECHNICIAN | `technician@example.com` | `ChangeMe123!` |
 
-## Postman Verification
-
-Import the collections and environment from `postman/` into the VS Code Postman extension.
-
-Run in order:
-
-1. `00 Health and Smoke`
-2. `01 Resources`
-3. `02 Bookings`
-4. `03 Tickets`
-5. `04 Notifications and Auth`
-
-See `postman/README.md` for details.
-
-## Tests And CI
-
-Backend:
+## Testing & CI
 
 ```powershell
+# Backend tests (requires MongoDB on TEST_MONGODB_URI)
 cd backend/smartcampus
 .\mvnw.cmd test
-```
 
-Frontend:
-
-```powershell
+# Frontend lint & production build
 cd frontend/smartcampus
 npm run lint
 npm run build
 ```
 
-GitHub Actions runs backend tests with MongoDB, frontend lint/build, and validates Postman JSON artifacts.
+GitHub Actions (`.github/workflows/validate-postman-artifacts.yml`) runs backend tests with a MongoDB 7 service container, frontend lint/build, and Postman JSON schema validation.
 
-## Documentation
+## Screenshots
 
-- Final report: `docs/IT3030_PAF_Assignment_2026_Group58_Final_Report.docx`
-- Viva guide: `docs/viva-guidance.md`
-- Postman guide: `postman/README.md`
+Screenshots are stored in `docs/screenshots/`.
 
-## AI Usage Disclosure
+## Live Demo
 
-AI assistance from Codex/ChatGPT was used for code, configuration, documentation, Postman artifact, and report preparation support. Outputs were reviewed, tested, adapted, and accepted by the project team before inclusion.
+- **Frontend:** *(Pending Phase 4 Vercel deployment.)*
+- **Backend API:** *(Spring Boot 4 + MongoDB Atlas; deployable via Docker/Cloud Run.)*
 
-## Security Notes
+## Security & AI Usage Disclosure
 
-Secrets must stay in ignored `.env` files and must not be committed. If a MongoDB password or Google OAuth secret is exposed in chat, screenshots, commits, or documentation, rotate it before production use.
+- Keep all secrets in untracked `.env` files. Rotate any exposed MongoDB or OAuth2 secret before production use.
+- AI assistance (Codex/ChatGPT) was used during initial development for scaffolding, configuration, Postman artifacts, and documentation; all outputs were reviewed, tested, and adapted by the team.
+
+## License
+
+All rights reserved by Group 58 contributors unless a separate license is selected.
